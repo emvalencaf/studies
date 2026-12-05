@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Simulados da Udemy com histórico de Attempts e dashboard"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi",
     "libsql>=0.1.11",
     "pandas",
     "plotly",
@@ -12,11 +13,10 @@ dependencies = [
 
 [project.optional-dependencies]
 scrape = ["playwright"]
-api = ["fastapi", "uvicorn"]
+api = ["uvicorn"]
 
 [dependency-groups]
 dev = [
-    "fastapi",
     "httpx",
     "playwright",
     "pytest",
@@ -31,3 +31,6 @@ packages = ["src/studies"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.vercel]
+entrypoint = "vercel_app:app"
