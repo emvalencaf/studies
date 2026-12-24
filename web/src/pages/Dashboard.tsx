@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api, type DashParams, type Dashboard as Data, type Grouped } from '../api'
 import { usePalette } from '../palette'
+import { CONF_LABEL } from '../confidence'
 import { ErrorBox, Panel, pct, Skeleton } from '../ui'
 import StudyPulse from './StudyPulse'
 import { BadgesStrip, EvolutionKPIs, LevelBar } from './Evolution'
@@ -12,7 +13,6 @@ const LEVELS: [string, string, string][] = [
   ['stable', 'Estável', 'bg-violet-500'], ['learned', 'Aprendida', 'bg-orange-500'], ['unstable', 'Instável', 'bg-emerald-500'],
   ['failing', 'Errando', 'bg-amber-500'], ['few_data', 'Poucos dados', 'bg-zinc-300 dark:bg-zinc-600'],
 ]
-const CONF = { confident: 'Confiante', educated_guess: 'Educated guess', guess: 'Chute', unmarked: 'Sem marcação' } as Record<string, string>
 
 function ScoreLine({ scores }: { scores: Data['scores'] }) {
   const pal = usePalette()
@@ -233,7 +233,7 @@ export default function Dashboard() {
         {tab === 'Calibração' && (
           <Panel title="Acerto por confiança">
             {d.calibration.length ? d.calibration.map((c) => (
-              <div key={c.level} className="mb-2"><div className="flex justify-between"><span>{CONF[c.level] ?? c.level}</span><b>{pct(c.accuracy)} <span className="font-normal text-zinc-500">n={c.n}</span></b></div><Bar value={c.accuracy} color={c.in_calibration ? 'bg-violet-500' : 'bg-zinc-500'} /></div>
+              <div key={c.level} className="mb-2"><div className="flex justify-between"><span>{CONF_LABEL[c.level] ?? c.level}</span><b>{pct(c.accuracy)} <span className="font-normal text-zinc-500">n={c.n}</span></b></div><Bar value={c.accuracy} color={c.in_calibration ? 'bg-violet-500' : 'bg-zinc-500'} /></div>
             )) : <span className="text-zinc-500">Sem Answers na janela.</span>}
             <p className="mt-2 text-xs text-zinc-600">Bem calibrado = acerta mais quando confiante do que quando chuta. “Sem marcação” fica fora da calibração. {d.lucky_guesses.length} Questions você só acertou de chute — ainda não é conhecimento sólido.</p>
           </Panel>

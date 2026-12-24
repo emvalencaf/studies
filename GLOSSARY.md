@@ -63,8 +63,11 @@ _Avoid_: Tag, categoria, serviço
 ## Reflexão do usuário
 
 **Confidence**:
-O quão seguro o usuário estava ao dar uma Answer: *confiante*, *educated-guess* ou *chute*. Opcional.
-_Avoid_: Certeza, nível de confiança
+O quão seguro o usuário estava ao dar uma Answer. Opcional. Três valores:
+- *Confiança*: acha que sabe a resposta porque se lembra dos estudos, mesmo que tenha eliminado alternativas.
+- *Palpite informado*: não sabe a resposta, mas chega a uma eliminando alternativas e lendo o enunciado com atenção.
+- *Chute*: não sabe a resposta e só está chutando.
+_Avoid_: Nível de confiança, educated guess
 
 **Reasoning**:
 Texto livre em que o usuário explica por que escolheu a Answer. Opcional.

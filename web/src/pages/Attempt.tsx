@@ -5,9 +5,9 @@ import { clearAttemptTimers, mmss, useActiveTimer } from '../activeTimer'
 import { joinReasoning, splitReasoning } from '../reasoning'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, post, type AttemptInfo, type Question, type Score } from '../api'
+import { CONF_LABEL, CONFIDENCE } from '../confidence'
 import { ErrorBox, pct, Skeleton } from '../ui'
 
-const CONF = { confident: 'Confiante', educated_guess: 'Educated guess', guess: 'Chute' } as Record<string, string>
 const html = (s: string) => ({ __html: DOMPurify.sanitize(s) })
 
 // Escolha guardada por modo. Sem escolha: visível no Practice, escondido no Exam em andamento (como na prova real).
@@ -247,7 +247,7 @@ export default function AttemptPage() {
               {editable ? (
                 <div className="mt-4 space-y-3">
                   <div className="flex flex-wrap gap-2">
-                    {Object.entries(CONF).map(([k, label]) => (
+                    {CONFIDENCE.map(({ key: k, label }) => (
                       <button key={k} onClick={() => setConf(conf === k ? '' : k)} className={`rounded border px-3 py-2 lg:py-1 ${conf === k ? 'border-violet-500 bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-200' : 'border-zinc-300 text-zinc-500 dark:border-zinc-700 dark:text-zinc-400'}`}>{label}</button>
                     ))}
                   </div>
@@ -266,7 +266,7 @@ export default function AttemptPage() {
                   {q.state === 'in_progress' && q.answered && 'Resposta registrada. '}
                   {q.reveal && q.answered && (q.is_correct ? <span className="text-emerald-600 dark:text-emerald-400">Correto</span> : <span className="text-rose-600 dark:text-rose-400">Errado</span>)}
                   {q.reveal && !q.answered && <span className="text-amber-600 dark:text-amber-400">Sem resposta</span>}
-                  {q.confidence && <span> · Confiança: {CONF[q.confidence]}</span>}
+                  {q.confidence && <span> · Marcado como: {CONF_LABEL[q.confidence]}</span>}
                 </div>
               )}
 

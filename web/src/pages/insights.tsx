@@ -2,10 +2,10 @@ import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { post, type Insights, type Dashboard as Data } from '../api'
 import { usePalette } from '../palette'
+import { CONF_LABEL } from '../confidence'
 import { Panel, pct, Sec } from '../ui'
 
 const READY = 0.8
-const CONF = { confident: 'Confiante', educated_guess: 'Educated guess', guess: 'Chute', unmarked: 'Sem marcação' } as Record<string, string>
 const LEVEL = { stable: 'Estável', learned: 'Aprendida', unstable: 'Instável', failing: 'Errando', few_data: 'Poucos dados' } as Record<string, string>
 const short = (t: string) => t.split(' (')[0]
 const dm = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
@@ -110,7 +110,7 @@ export function CalibrationDeep({ ins }: { ins: Insights }) {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
       <Panel title="Calibração por Section">
         {sections.length ? (
-          <table className="w-full"><thead><tr className="text-left text-xs text-zinc-500"><th className="font-normal">Section</th>{lv.map((l) => <th key={l} className="text-right font-normal">{CONF[l]}</th>)}</tr></thead><tbody>
+          <table className="w-full"><thead><tr className="text-left text-xs text-zinc-500"><th className="font-normal">Section</th>{lv.map((l) => <th key={l} className="text-right font-normal">{CONF_LABEL[l]}</th>)}</tr></thead><tbody>
             {sections.map((s) => (
               <tr key={s} className="border-t border-zinc-200 dark:border-zinc-800">
                 <td className="max-w-[14rem] truncate max-lg:max-w-none max-lg:whitespace-normal max-lg:break-words py-1.5 pr-2" title={s}><Sec text={s} /></td>
@@ -119,7 +119,7 @@ export function CalibrationDeep({ ins }: { ins: Insights }) {
             ))}
           </tbody></table>
         ) : none()}
-        <Note>Se “Confiante” não for bem maior que “Chute” numa Section, a sua confiança ali não é confiável.</Note>
+        <Note>Se “Confiança” não for bem maior que “Chute” numa Section, a sua confiança ali não é confiável.</Note>
       </Panel>
       <Panel title="Confiança errada ao longo do tempo">
         {tr.length ? (
@@ -196,7 +196,7 @@ export function Reasoning({ r }: { r: Insights['reasoning'] }) {
       <div className="mb-1 mt-3 text-xs text-zinc-500">Erros recentes em que você escreveu o raciocínio</div>
       {r.wrong_with_reasoning.length ? r.wrong_with_reasoning.map((w) => (
         <div key={w.question_id + w.reasoning} className="border-t border-zinc-200 dark:border-zinc-800 py-2">
-          <div className="text-xs text-zinc-500">Question {w.question_id} · {w.section}{w.confidence ? ` · ${CONF[w.confidence]}` : ''}</div>
+          <div className="text-xs text-zinc-500">Question {w.question_id} · {w.section}{w.confidence ? ` · ${CONF_LABEL[w.confidence]}` : ''}</div>
           <div className="text-zinc-700 dark:text-zinc-300">{w.reasoning}</div>
         </div>
       )) : none('Nenhum.')}

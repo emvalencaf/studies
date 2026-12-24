@@ -14,7 +14,7 @@ from studies.db import backend, connect
 from studies.text import option_to_markdown
 
 KIND_LABELS = {"exam": "Exam", "review": "Review", "drill": "Drill"}
-CONFIDENCE_LABELS = {"confident": "Confiante", "educated_guess": "Educated guess", "guess": "Chute"}
+CONFIDENCE_LABELS = {"confident": "Confiança", "educated_guess": "Palpite informado", "guess": "Chute"}
 
 st.set_page_config(page_title="Studies", layout="wide")
 

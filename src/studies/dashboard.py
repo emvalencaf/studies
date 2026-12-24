@@ -10,7 +10,7 @@ LIGHT = {"s1": "#2a78d6", "s2": "#eb6834", "s3": "#1baf7a", "s4": "#eda100", "mu
 DARK = {"s1": "#3987e5", "s2": "#d95926", "s3": "#199e70", "s4": "#c98500", "muted": "#8d8c87",
         "text": "#f0efec", "grid": "rgba(255,255,255,0.10)"}
 
-CONF_LABELS = {"confident": "Confiante", "educated_guess": "Educated guess", "guess": "Chute", "unmarked": "Sem marcação"}
+CONF_LABELS = {"confident": "Confiança", "educated_guess": "Palpite informado", "guess": "Chute", "unmarked": "Sem marcação"}
 LEVEL_LABELS = {"stable": "Estável", "learned": "Aprendida", "unstable": "Instável", "failing": "Errando", "few_data": "Poucos dados"}
 GRAN_LABELS = {"overall": "Geral", "course": "Course", "exam": "Exam", "section": "Section", "topic": "Tema", "question": "Question"}
 HEAT_LIGHT = ["#cde2fb", "#3987e5", "#0d366b"]
