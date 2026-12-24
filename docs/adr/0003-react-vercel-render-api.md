@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted (a hospedagem da API foi substituída pela ADR 0004)
 ---
 
 # Front React no Vercel e API Python no Render, banco segue no Turso

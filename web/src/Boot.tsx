@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api, API_BASE } from './api'
 
-const TIMEOUT_MS = 120_000 // o Render Free leva ~1 min para acordar
+const TIMEOUT_MS = 120_000 // folga: o cold start na Vercel ainda não foi medido
 
-// Espera a API responder /health. No Render Free a primeira abertura do dia é lenta, então a tela mostra o tempo.
+// Espera a API responder /health. Depois de um tempo sem uso a função da Vercel sobe do zero, então a tela mostra o tempo.
 export default function Boot({ onReady }: { onReady: () => void }) {
   const [elapsed, setElapsed] = useState(0)
   const [failed, setFailed] = useState(false)
@@ -50,7 +50,7 @@ export default function Boot({ onReady }: { onReady: () => void }) {
             <span>
               <span className="text-zinc-800 dark:text-zinc-100">{failed ? 'A API não respondeu' : `Acordando a API · ${elapsed}s`}</span>
               <span className="block text-xs text-zinc-500">
-                {failed ? 'Passou de 2 minutos. O serviço do Render pode estar fora do ar, ou o CORS_ORIGINS dele não inclui este endereço.' : 'O plano grátis do Render dorme sem uso; a primeira abertura do dia leva cerca de 1 minuto.'}
+                {failed ? 'Passou de 2 minutos. A API na Vercel pode estar fora do ar, ou o CORS_ORIGINS dela não inclui este endereço.' : 'Depois de um tempo sem uso, a primeira abertura demora um pouco mais.'}
               </span>
               {failed && (
                 <span className="mt-2 block break-all text-xs text-zinc-500 dark:text-zinc-600">
