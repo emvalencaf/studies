@@ -62,6 +62,8 @@ uv run python -m studies.backup
 
 Copia `data/studies.db` para `data/backups/studies-<data-hora>.db` e mantém os 10 mais recentes. A tela Estudar avisa quando não há backup ou o último tem mais de 7 dias. O `studies.db` guarda o seu histórico, que não dá para regerar; o `raw/` dá.
 
+Com o banco no Turso, quem faz o backup é o workflow diário `.github/workflows/backup.yml`, que envia a cópia ao Google Drive. Os secrets que ele exige e o roteiro para testar a restauração estão em [`docs/backup.md`](docs/backup.md).
+
 ### Testes
 
 ```bash
