@@ -70,6 +70,12 @@ def review_questions(conn: sqlite3.Connection, certification_id: int, filter_: s
     return [_latest_revision(conn, q) for q in question_ids]
 
 
+def chosen_questions(conn: sqlite3.Connection, certification_id: int, question_ids: list[int]) -> list[int]:
+    """Revisões das Questions pedidas, na ordem pedida, sem repetir. Ignora o que não foi respondido nesta Certification."""
+    answered = {a["question_id"] for a in _answers(conn, certification_id)}
+    return [_latest_revision(conn, q) for q in dict.fromkeys(question_ids) if q in answered]
+
+
 def section_pool(conn: sqlite3.Connection, certification_id: int, section_id: int) -> list[int]:
     """Question ids da Certification cuja revisão mais recente está na Section."""
     rows = conn.execute(

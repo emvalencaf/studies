@@ -98,3 +98,22 @@ export type Insights = {
 }
 export type Grouped = { group: string; n: number; correct: number; accuracy: number }
 export type DashParams = { window: '7d' | '30d' | 'all'; kinds: string[]; freq: 'D' | 'W'; roll: number; stable_after: number }
+
+export type HistoryAnswer = {
+  attempt_id: number; question_id: number; section: string; correct: boolean
+  confidence: 'confident' | 'educated_guess' | 'guess' | null; seconds: number | null; day: string
+}
+export type HistoryAttempt = {
+  id: number; exam_id: number; title: string; mode: string; day: string; total: number; correct: number
+  questions: [number, string][] // [question_id, section], na ordem da prova, com as puladas
+}
+export type History = {
+  today: string
+  answers: HistoryAnswer[]
+  questions: Record<string, { title: string; section: string }>
+  attempts: HistoryAttempt[]
+  queue: Insights['review_queue']
+  review_counts: { any_wrong: number; lucky_guess: number }
+  projection: Insights['projection']
+  readiness: Dashboard['readiness']
+}

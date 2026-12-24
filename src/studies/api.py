@@ -13,7 +13,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from studies import attempts, metrics, selection
+from studies import attempts, history, metrics, selection
 from studies.db import connect
 
 
@@ -24,6 +24,7 @@ class NewAttempt(BaseModel):
     exam_id: int | None = None  # kind=exam
     certification_id: int | None = None  # review e drill
     filter: str | None = None  # review: um de REVIEW_FILTERS ou "priority" (usa n)
+    question_ids: list[int] | None = None  # review: Questions escolhidas (erros de um dia ou período)
     section_id: int | None = None  # drill por 1 Section (compat)
     topic: str | None = None  # drill por 1 tema (compat)
     section_ids: list[int] | None = None  # drill por múltiplas Sections e/ou temas (união)
@@ -108,7 +109,9 @@ def create_app(conn=None, token: str | None = None, cors_origins: list[str] | No
             return {"attempt_id": attempts.start_attempt(c, body.exam_id, body.mode, body.shuffle)}
         if body.certification_id is None:
             raise HTTPException(422, "certification_id é obrigatório")
-        if body.kind == "review" and body.filter == "priority":  # fila de risco do dashboard, na ordem do risco
+        if body.kind == "review" and body.question_ids is not None:
+            revs = selection.chosen_questions(c, body.certification_id, body.question_ids)
+        elif body.kind == "review" and body.filter == "priority":  # fila de risco do dashboard, na ordem do risco
             revs = selection.priority_questions(c, body.certification_id, body.n)
         elif body.kind == "review":
             if body.filter not in selection.REVIEW_FILTERS:
@@ -215,6 +218,10 @@ def create_app(conn=None, token: str | None = None, cors_origins: list[str] | No
         _attempt(c, attempt_id)
         attempts.abandon_attempt(c, attempt_id)
         return {"state": "abandoned"}
+
+    @app.get("/history/{cert_id}", dependencies=secured)
+    def study_history(cert_id: int, c=Depends(db)):
+        return history.history(c, cert_id)
 
     @app.get("/dashboard/{cert_id}", dependencies=secured)
     def dashboard(cert_id: int, kinds: list[str] = Query(default=["exam", "review", "drill"]),
