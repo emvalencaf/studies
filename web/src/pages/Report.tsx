@@ -58,19 +58,26 @@ function Evolution({ period, s }: { period: r.Period; s: r.Slice }) {
   )
 }
 
-function Review({ h, certId, period, missed }: { h: History; certId: number; period: r.Period; missed: number[] }) {
+function Review({ h, certId, period, answers }: { h: History; certId: number; period: r.Period; answers: r.Slice['answers'] }) {
   const go = useStartReview(certId)
   const [all, setAll] = useState(false)
   const queue = all ? h.queue : h.queue.slice(0, 5)
   return (
     <Section title="Revisar">
+      <h3 className="mb-1 text-[15px] font-semibold">{period === 'day' ? 'Só deste dia' : 'Só deste período'}</h3>
+      <p className={`mb-2.5 text-[13px] ${muted}`}>Chutes e palpites informados entram mesmo quando você acertou.</p>
       <div className="flex flex-wrap gap-2.5">
-        <button className={primary} disabled={!missed.length || go.isPending} onClick={() => go.mutate({ question_ids: missed })}>
-          Revisar erros {period === 'day' ? 'deste dia' : 'do período'} ({missed.length})
-        </button>
-        <button className={secondary} disabled={!h.queue.length || go.isPending} onClick={() => go.mutate({ filter: 'priority', n: h.queue.length })}>Revisar a fila por risco ({h.queue.length})</button>
-        <button className={secondary} disabled={!h.review_counts.any_wrong || go.isPending} onClick={() => go.mutate({ filter: 'any_wrong' })}>Revisar erradas ({h.review_counts.any_wrong})</button>
-        <button className={secondary} disabled={!h.review_counts.lucky_guess || go.isPending} onClick={() => go.mutate({ filter: 'lucky_guess' })}>Revisar acertos com chute ({h.review_counts.lucky_guess})</button>
+        {r.reviewSets(answers).map((set) => (
+          <button key={set.key} className={set.key === 'wrong' ? primary : secondary} disabled={!set.ids.length || go.isPending} onClick={() => go.mutate({ question_ids: set.ids })}>
+            {set.label} ({set.ids.length})
+          </button>
+        ))}
+      </div>
+      <h3 className="mb-2.5 mt-5 text-[15px] font-semibold">De todo o histórico</h3>
+      <div className="flex flex-wrap gap-2.5">
+        <button className={secondary} disabled={!h.queue.length || go.isPending} onClick={() => go.mutate({ filter: 'priority', n: h.queue.length })}>Fila por risco ({h.queue.length})</button>
+        <button className={secondary} disabled={!h.review_counts.any_wrong || go.isPending} onClick={() => go.mutate({ filter: 'any_wrong' })}>Erradas ({h.review_counts.any_wrong})</button>
+        <button className={secondary} disabled={!h.review_counts.lucky_guess || go.isPending} onClick={() => go.mutate({ filter: 'lucky_guess' })}>Acertos com chute ({h.review_counts.lucky_guess})</button>
       </div>
       {go.error && <p className={`mt-2 text-sm ${errorText}`} role="alert">{(go.error as Error).message}</p>}
       {h.queue.length > 0 && <h3 className="mb-1.5 mt-5 text-[15px] font-semibold">Fila de revisão, por risco</h3>}
@@ -190,7 +197,7 @@ function Body({ h, certId }: { h: History; certId: number }) {
       </section>
       <KpiGrid items={r.kpis(h, period, s)} />
       {period !== 'day' && <Evolution period={period} s={s} />}
-      <Review h={h} certId={certId} period={period} missed={r.missedQuestions(s.answers)} />
+      <Review h={h} certId={certId} period={period} answers={s.answers} />
       <Certainty s={s} />
       <Domains period={period} s={s} />
       <Questions key={view} h={h} period={period} s={s} />

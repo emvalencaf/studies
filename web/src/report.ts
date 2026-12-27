@@ -32,6 +32,17 @@ export const rate = (l: HistoryAnswer[]) => (l.length ? Math.round((100 * rightC
 export const confidentWrong = (l: HistoryAnswer[]) => l.filter((a) => !a.correct && a.confidence === 'confident').length
 export const missedQuestions = (l: HistoryAnswer[]) => [...new Set(l.filter((a) => !a.correct).map((a) => a.question_id))]
 
+/** Revisões do dia ou período escolhido: cada uma com as Questions (sem repetir) que tiveram ao menos uma Answer assim. */
+export function reviewSets(l: HistoryAnswer[]): { key: string; label: string; ids: number[] }[] {
+  const ids = (test: (a: HistoryAnswer) => boolean) => [...new Set(l.filter(test).map((a) => a.question_id))]
+  return [
+    { key: 'wrong', label: 'Erros', ids: missedQuestions(l) },
+    { key: 'guess', label: 'Chutes', ids: ids((a) => a.confidence === 'guess') },
+    { key: 'confident_wrong', label: 'Erros com confiança', ids: ids((a) => !a.correct && a.confidence === 'confident') },
+    { key: 'educated_guess', label: 'Palpites informados', ids: ids((a) => a.confidence === 'educated_guess') },
+  ]
+}
+
 export type SectionRow = { section: string; answered: number; right: number; wrong: number; pct: number; avg: number | null }
 export function bySection(l: HistoryAnswer[]): SectionRow[] {
   const groups = new Map<string, HistoryAnswer[]>()
