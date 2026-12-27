@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { History, HistoryAnswer } from './api'
-import { attemptStats, bars, changedQuestions, defaultDay, kpis, missedQuestions, questionRows, slice, story, streakUntil } from './report'
+import { attemptStats, bars, changedQuestions, defaultDay, kpis, missedQuestions, questionRows, reviewSets, slice, story, streakUntil } from './report'
 
 const answer = (question_id: number, day: string, correct: boolean, over: Partial<HistoryAnswer> = {}): HistoryAnswer =>
   ({ attempt_id: 1, question_id, section: 'Domain 1: Dados', correct, confidence: 'confident', seconds: 60, day, ...over })
@@ -43,6 +43,15 @@ describe('um dia', () => {
   it('põe o erro com confiança no topo', () => {
     const rows = questionRows('day', slice(h, 'day', '2026-12-23').answers, 'all')
     expect(rows.map((x) => x.question_id)).toEqual([1, 4, 3, 2])
+  })
+})
+
+describe('revisões do período', () => {
+  it('separa erros, chutes, erros com confiança e palpites só com o que está no período', () => {
+    const sets = (period: 'day' | 'all', day: string) => reviewSets(slice(h, period, day).answers).map((x) => [x.key, x.ids])
+    expect(sets('day', '2026-12-23')).toEqual([['wrong', [1, 3, 4]], ['guess', [2]], ['confident_wrong', [1, 4]], ['educated_guess', [3]]])
+    expect(sets('day', '2026-12-16')).toEqual([['wrong', []], ['guess', []], ['confident_wrong', []], ['educated_guess', []]])
+    expect(sets('all', '2026-12-23')[0]).toEqual(['wrong', [1, 3, 4]]) // a mesma Question errada duas vezes conta uma
   })
 })
 
